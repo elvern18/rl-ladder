@@ -33,7 +33,8 @@ class LoRALinear(nn.Module):
         self.alpha = float(alpha)
         self.scale = self.alpha / self.rank
         self.merged = False
-        factory = {"device": base.weight.device, "dtype": base.weight.dtype}
+        param_dtype = torch.float32 if base.weight.dtype == torch.float16 else base.weight.dtype
+        factory = {"device": base.weight.device, "dtype": param_dtype}
         self.lora_a = nn.Parameter(torch.empty(rank, base.in_features, **factory))
         self.lora_b = nn.Parameter(torch.zeros(base.out_features, rank, **factory))
         nn.init.kaiming_uniform_(self.lora_a, a=math.sqrt(5))
@@ -47,7 +48,9 @@ class LoRALinear(nn.Module):
         out = self.base(x)
         if self.merged:
             return out
-        low_rank = F.linear(F.linear(x, self.lora_a), self.lora_b)
+        a = self.lora_a.to(x.dtype)
+        b = self.lora_b.to(x.dtype)
+        low_rank = F.linear(F.linear(x, a), b)
         return out + low_rank * self.scale
 
     @torch.no_grad()
@@ -152,8 +155,9 @@ def export_lora_adapter(
     tensors: dict[str, torch.Tensor] = {}
     for name, module in iter_lora_modules(model):
         prefix = f"base_model.model.{name}"
-        tensors[f"{prefix}.lora_A.weight"] = module.lora_a.detach().cpu().contiguous()
-        tensors[f"{prefix}.lora_B.weight"] = module.lora_b.detach().cpu().contiguous()
+        dtype = module.base.weight.dtype
+        tensors[f"{prefix}.lora_A.weight"] = module.lora_a.detach().to("cpu", dtype).contiguous()
+        tensors[f"{prefix}.lora_B.weight"] = module.lora_b.detach().to("cpu", dtype).contiguous()
     save_file(tensors, str(dest / "adapter_model.safetensors"))
     config = {
         "peft_type": "LORA",

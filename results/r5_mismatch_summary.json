@@ -1,0 +1,121 @@
+{
+  "rung": "R5",
+  "experiment": "5way_mismatch_forensics",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/r5_mismatch_ablation.py --arm merge",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "arms": {
+    "grpo_fp8": {
+      "config": {
+        "rollout_dtype": "fp8",
+        "train_dtype": "bf16",
+        "loss_mode": "grpo",
+        "fp32_lm_head": false
+      },
+      "median_step_s": 0.716458,
+      "summary": {
+        "early_mean_reward": 0.0641,
+        "late_mean_reward": 0.0703,
+        "overall_exact_rate": 0.0104,
+        "mean_abs_logp_diff": 0.065745,
+        "max_rho_observed": 8.1155,
+        "mean_k3_kl": 3776.867593,
+        "mean_clip_frac": 0.0104
+      },
+      "final_format_rate": 1.0,
+      "mean_grad_norm": 1.0421
+    },
+    "fp32_tis_fp8": {
+      "config": {
+        "rollout_dtype": "fp8",
+        "train_dtype": "bf16",
+        "loss_mode": "tis",
+        "fp32_lm_head": true
+      },
+      "median_step_s": 4.000649,
+      "summary": {
+        "early_mean_reward": 0.125,
+        "late_mean_reward": 0.0953,
+        "overall_exact_rate": 0.0938,
+        "mean_abs_logp_diff": 0.058067,
+        "max_rho_observed": 10.7007,
+        "mean_k3_kl": 57809.872723,
+        "mean_clip_frac": 0.0035
+      },
+      "final_format_rate": 0.9375,
+      "mean_grad_norm": 0.2285
+    },
+    "cispo_fp8": {
+      "config": {
+        "rollout_dtype": "fp8",
+        "train_dtype": "bf16",
+        "loss_mode": "cispo",
+        "fp32_lm_head": true
+      },
+      "median_step_s": 6.342106,
+      "summary": {
+        "early_mean_reward": 0.0312,
+        "late_mean_reward": 0.0,
+        "overall_exact_rate": 0.0208,
+        "mean_abs_logp_diff": 0.048834,
+        "max_rho_observed": 9.2769,
+        "mean_k3_kl": 0.558075,
+        "mean_clip_frac": 0.0708
+      },
+      "final_format_rate": 0.0,
+      "mean_grad_norm": 0.0377
+    },
+    "gspo_fp8": {
+      "config": {
+        "rollout_dtype": "fp8",
+        "train_dtype": "bf16",
+        "loss_mode": "gspo",
+        "fp32_lm_head": true
+      },
+      "median_step_s": 1.848482,
+      "summary": {
+        "early_mean_reward": 0.1406,
+        "late_mean_reward": 0.1141,
+        "overall_exact_rate": 0.0625,
+        "mean_abs_logp_diff": 0.075842,
+        "max_rho_observed": 8.7232,
+        "mean_k3_kl": 74.271238,
+        "mean_clip_frac": 0.0156
+      },
+      "final_format_rate": 1.0,
+      "mean_grad_norm": 0.573
+    },
+    "fp16_control": {
+      "config": {
+        "rollout_dtype": "fp16",
+        "train_dtype": "fp16",
+        "loss_mode": "grpo",
+        "fp32_lm_head": true
+      },
+      "median_step_s": 2.618665,
+      "summary": {
+        "early_mean_reward": 0.125,
+        "late_mean_reward": 0.1281,
+        "overall_exact_rate": 0.0677,
+        "mean_abs_logp_diff": 0.001118,
+        "max_rho_observed": 1.1585,
+        "mean_k3_kl": 1.7e-05,
+        "mean_clip_frac": 0.0
+      },
+      "final_format_rate": 1.0,
+      "mean_grad_norm": 0.4677
+    }
+  }
+}
