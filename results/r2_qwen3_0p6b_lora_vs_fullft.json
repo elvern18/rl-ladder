@@ -1,0 +1,108 @@
+{
+  "rung": "R2",
+  "experiment": "lora_without_regret_vs_fullft",
+  "model": "Qwen/Qwen3-0.6B",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/r2_ablation.py",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "fullft": {
+    "lr": 1e-05,
+    "lora_enabled": false,
+    "peak_vram_mib": 6737.5,
+    "mean_train_step_s": 0.5682,
+    "pad_waste_frac": 0.0,
+    "summary": {
+      "early_mean_reward": 0.0609,
+      "late_mean_reward": 0.0922,
+      "overall_exact_rate": 0.0,
+      "mean_abs_logp_diff": 0.023198,
+      "max_rho_observed": 1.7297,
+      "mean_k3_kl": 0.001046,
+      "mean_clip_frac": 0.001
+    },
+    "format_curve": [
+      0.375,
+      0.1875,
+      1.0,
+      0.875,
+      1.0,
+      0.9375,
+      1.0,
+      0.875,
+      1.0,
+      0.9375,
+      0.75,
+      1.0
+    ],
+    "reward_curve": [
+      0.0375,
+      0.0188,
+      0.1,
+      0.0875,
+      0.1,
+      0.0938,
+      0.1,
+      0.0875,
+      0.1,
+      0.0938,
+      0.075,
+      0.1
+    ]
+  },
+  "lora_r16_all7_10x_lr": {
+    "lr": 0.0001,
+    "lora_enabled": true,
+    "peak_vram_mib": 2659.8,
+    "mean_train_step_s": 0.4026,
+    "pad_waste_frac": 0.0,
+    "summary": {
+      "early_mean_reward": 0.0703,
+      "late_mean_reward": 0.0922,
+      "overall_exact_rate": 0.0,
+      "mean_abs_logp_diff": 0.021697,
+      "max_rho_observed": 1.9444,
+      "mean_k3_kl": 0.00091,
+      "mean_clip_frac": 0.0012
+    },
+    "format_curve": [
+      0.375,
+      0.6875,
+      1.0,
+      0.75,
+      0.9375,
+      0.875,
+      0.9375,
+      0.9375,
+      0.875,
+      0.9375,
+      0.9375,
+      0.9375
+    ],
+    "reward_curve": [
+      0.0375,
+      0.0688,
+      0.1,
+      0.075,
+      0.0938,
+      0.0875,
+      0.0938,
+      0.0938,
+      0.0875,
+      0.0938,
+      0.0938,
+      0.0938
+    ]
+  }
+}

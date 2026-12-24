@@ -118,17 +118,17 @@ class RLTrainer:
                 cu_seqlens=batch.cu_seqlens,
                 use_cache=False,
             ).last_hidden_state.squeeze(0)
-        active = batch.response_mask
-        logp_tr = chunked_logprobs(
-            hidden[active], self.model.lm_head, batch.target_ids[active],
-            chunk_size=self.cfg.chunked_logprob_size, fp32_lm_head=self.cfg.fp32_lm_head,
-        )
-        out = compute_rl_loss(
-            logp_tr, roll_lps, tok_advs, torch.ones_like(logp_tr, dtype=torch.bool),
-            mode=self.cfg.loss_mode, clip_low=self.cfg.clip_low, clip_high=self.cfg.clip_high,
-            tis_cap=self.cfg.tis_cap, seq_ids=batch.seq_ids[active],
-        )
-        out.loss.backward()
+            active = batch.response_mask
+            logp_tr = chunked_logprobs(
+                hidden[active], self.model.lm_head, batch.target_ids[active],
+                chunk_size=self.cfg.chunked_logprob_size, fp32_lm_head=self.cfg.fp32_lm_head,
+            )
+            out = compute_rl_loss(
+                logp_tr, roll_lps, tok_advs, torch.ones_like(logp_tr, dtype=torch.bool),
+                mode=self.cfg.loss_mode, clip_low=self.cfg.clip_low, clip_high=self.cfg.clip_high,
+                tis_cap=self.cfg.tis_cap, seq_ids=batch.seq_ids[active],
+            )
+            out.loss.backward()
         return out, 0.0
 
     def _backward_padded(

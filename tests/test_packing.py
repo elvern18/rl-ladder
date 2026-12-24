@@ -86,3 +86,21 @@ def test_chunked_logprobs_forward_and_backward_exactness() -> None:
     chunk_lp.sum().backward()
     assert torch.allclose(h2.grad, h1.grad, atol=1e-5)
     assert torch.allclose(head2.weight.grad, head1.weight.grad, atol=1e-5)
+
+
+def test_packed_sdpa_backward_with_gradient_checkpointing() -> None:
+    torch.manual_seed(3)
+    model = _tiny_qwen3().train()
+    model.config.use_cache = False
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    batch = pack_sequences([[2, 3, 4, 5], [6, 7, 8, 9, 10]], prompt_lens=[2, 2])
+    with use_packed_sdpa(model):
+        hidden = model.model(
+            input_ids=batch.input_ids,
+            position_ids=batch.position_ids,
+            cu_seqlens=batch.cu_seqlens,
+            use_cache=False,
+        ).last_hidden_state.squeeze(0)
+        lp = chunked_logprobs(hidden[batch.response_mask], model.lm_head, batch.target_ids[batch.response_mask], chunk_size=3)
+        (-lp.mean()).backward()
+    assert model.lm_head.weight.grad is not None and torch.isfinite(model.lm_head.weight.grad).all()
