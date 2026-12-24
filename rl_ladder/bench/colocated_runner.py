@@ -39,6 +39,8 @@ class ColocatedRLSession:
         self.use_sleep = cfg.sleep_mode != "none"
         if self.use_sleep:
             self.vllm.sleep()
+        if torch.cuda.is_available():
+            torch.cuda.set_per_process_memory_fraction(0.95)
         self.trainer = RLTrainer(cfg)
         self.lora_syncer = LoRAWeightSyncer(cfg, self.tmp_dir / "lora") if cfg.sync_method == "lora" else None
         self.ipc_syncer: IPCWeightSyncer | None = None
@@ -84,11 +86,11 @@ class ColocatedRLSession:
         return details
 
     def _sync_ipc(self, initial: bool, t0: float) -> dict[str, Any]:
-        """Wake weights only (fits alongside trainer!), stream via CUDA-IPC, wake KV."""
+        """Wake weights only (fits alongside trainer!), stream GPU->GPU, wake KV."""
+        from rl_ladder.sync.ipc import sync_in_memory_gpu
+
         wake_w = self.vllm.wake_up(tags=["weights"]) if self.use_sleep else 0.0
-        if self.ipc_syncer is None:
-            self.ipc_syncer = IPCWeightSyncer(self.trainer.model, self.vllm, packed_buffer_mib=256)
-        metrics = self.ipc_syncer.sync()
+        metrics = sync_in_memory_gpu(self.trainer.model, self.vllm)
         self.trainer.offload_to_cpu()
         wake_kv = self.vllm.wake_up(tags=["kv_cache"]) if self.use_sleep else 0.0
         return {

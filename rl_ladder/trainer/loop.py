@@ -105,18 +105,23 @@ class RLTrainer:
     def _backward_packed(
         self, trajectories: Sequence[Trajectory], advs: torch.Tensor
     ) -> tuple[LossOutput, float]:
-        """Zero-padding 1D packed forward + chunked FP32 log-prob backward."""
-        seqs = [t.full_ids for t in trajectories]
-        p_lens = [t.prompt_len for t in trajectories]
-        batch = pack_sequences(seqs, p_lens).to(self.device)
+        """Zero-padding 1D packed forward with token-budgeted micro-batches."""
+        chunks = _split_by_token_budget(trajectories, advs, max_tokens=2560)
+        total_active = max(sum(t.response_len for t in trajectories), 1)
+        outputs = [self._packed_microbatch(sub_t, sub_a, total_active) for sub_t, sub_a in chunks]
+        return _merge_loss_outputs(outputs), 0.0
+
+    def _packed_microbatch(
+        self, trajectories: Sequence[Trajectory], advs: torch.Tensor, total_active: int
+    ) -> LossOutput:
+        """Run one packed 1D micro-batch + chunked FP32 log-prob backward."""
+        batch = pack_sequences([t.full_ids for t in trajectories], [t.prompt_len for t in trajectories]).to(self.device)
         roll_lps = _flatten_rollout_logprobs(trajectories, self.device)
         tok_advs = _flatten_token_advantages(trajectories, advs, self.device)
         with use_packed_sdpa(self.model):
             hidden = self.model.model(
-                input_ids=batch.input_ids,
-                position_ids=batch.position_ids,
-                cu_seqlens=batch.cu_seqlens,
-                use_cache=False,
+                input_ids=batch.input_ids, position_ids=batch.position_ids,
+                cu_seqlens=batch.cu_seqlens, use_cache=False,
             ).last_hidden_state.squeeze(0)
             active = batch.response_mask
             logp_tr = chunked_logprobs(
@@ -128,8 +133,9 @@ class RLTrainer:
                 mode=self.cfg.loss_mode, clip_low=self.cfg.clip_low, clip_high=self.cfg.clip_high,
                 tis_cap=self.cfg.tis_cap, seq_ids=batch.seq_ids[active],
             )
-            out.loss.backward()
-        return out, 0.0
+            if out.active_tokens > 0:
+                (out.loss * (out.active_tokens / total_active)).backward()
+        return out
 
     def _backward_padded(
         self,
@@ -194,11 +200,34 @@ class RLTrainer:
 
     def reload_to_gpu(self) -> None:
         """Move model and AdamW states back to GPU after vLLM sleeps."""
+        if self.device.type == "cuda":
+            torch.cuda.set_per_process_memory_fraction(1.0)
         self.model.to(self.device)
         for state in self.optimizer.state.values():
             for k, v in state.items():
                 if isinstance(v, torch.Tensor):
                     state[k] = v.to(self.device)
+
+
+def _split_by_token_budget(
+    trajectories: Sequence[Trajectory], advs: torch.Tensor, max_tokens: int
+) -> list[tuple[list[Trajectory], torch.Tensor]]:
+    """Greedily pack trajectories into micro-batches bounded by max_tokens."""
+    groups: list[tuple[list[Trajectory], list[int]]] = []
+    cur_t: list[Trajectory] = []
+    cur_i: list[int] = []
+    cur_toks = 0
+    for idx, traj in enumerate(trajectories):
+        n = len(traj.full_ids)
+        if cur_t and cur_toks + n > max_tokens:
+            groups.append((cur_t, cur_i))
+            cur_t, cur_i, cur_toks = [], [], 0
+        cur_t.append(traj)
+        cur_i.append(idx)
+        cur_toks += n
+    if cur_t:
+        groups.append((cur_t, cur_i))
+    return [(ts, advs[idxs]) for ts, idxs in groups]
 
 
 def _flatten_rollout_logprobs(trajs: Sequence[Trajectory], device: torch.device) -> torch.Tensor:

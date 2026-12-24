@@ -1,0 +1,95 @@
+{
+  "rung": "R3",
+  "experiment": "4way_weight_sync_ablation",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/r3_sync_ablation.py --arm lora --trials 3",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "arms": {
+    "lora": {
+      "method": "lora",
+      "model": "Qwen/Qwen3-1.7B",
+      "payload_mib": 33.3,
+      "trials_ms": [
+        44.45,
+        36.72,
+        37.08
+      ],
+      "median_ms": 37.08,
+      "effective_gb_per_s": 0.88,
+      "details": {
+        "first_gen_with_adapter_ms": [
+          183.45,
+          81.78,
+          73.11
+        ]
+      }
+    },
+    "ipc": {
+      "method": "ipc",
+      "model": "Qwen/Qwen3-1.7B",
+      "payload_mib": 3281.74,
+      "trials_ms": [
+        181.73,
+        119.28,
+        118.47
+      ],
+      "median_ms": 119.28,
+      "effective_gb_per_s": 26.87,
+      "details": {
+        "backend": "in_memory_gpu_direct",
+        "wsl2_cuIpcOpenMemHandle_err400": true
+      }
+    },
+    "xor": [
+      {
+        "model": "Qwen/Qwen3-0.6B",
+        "lr": 1e-06,
+        "raw_mib": 1136.88,
+        "compressed_mib": 18.51,
+        "compression_pct": 1.628,
+        "identical_byte_pct": 99.394,
+        "pack_ms": 6094.47,
+        "patch_ms": 1361.99,
+        "bit_exact": true
+      },
+      {
+        "model": "Qwen/Qwen3-0.6B",
+        "lr": 1e-05,
+        "raw_mib": 1136.88,
+        "compressed_mib": 101.94,
+        "compression_pct": 8.966,
+        "identical_byte_pct": 95.128,
+        "pack_ms": 4968.85,
+        "patch_ms": 1296.15,
+        "bit_exact": true
+      }
+    ],
+    "disk": {
+      "method": "disk",
+      "model": "Qwen/Qwen3-1.7B",
+      "payload_mib": 3281.74,
+      "trials_ms": [
+        43784.25,
+        141846.0
+      ],
+      "median_ms": 141846.0,
+      "effective_gb_per_s": 0.02,
+      "details": {
+        "save_ms": 113662.56,
+        "reload_ms": 28183.44
+      }
+    }
+  }
+}

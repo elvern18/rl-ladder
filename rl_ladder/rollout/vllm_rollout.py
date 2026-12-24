@@ -85,9 +85,10 @@ def _build_vllm_kwargs(cfg: RLConfig, max_model_len: int) -> dict[str, Any]:
     if cfg.rollout_dtype == "fp8_kv":
         kwargs["kv_cache_dtype"] = "fp8"
     if cfg.sync_method == "ipc":
-        from vllm.config import WeightTransferConfig
+        import os
 
-        kwargs["weight_transfer_config"] = WeightTransferConfig(backend="ipc")
+        os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
+        os.environ["VLLM_ALLOW_INSECURE_SERIALIZATION"] = "1"
     return kwargs
 
 
