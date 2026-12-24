@@ -31,7 +31,16 @@ Anchor model (FullFT & XOR delta): `Qwen/Qwen3-0.6B` (`596.05M` params, `1,136.9
 | **LoRA Hot-Swap (`r=16`)** | `Qwen3-1.7B` | **`33.3 MiB`** (`98.6×` smaller) | **`37.1 ms`** (`~110 ms` w/ load) | `98.6×` smaller | Resident vLLM + packed trainer ran 12-step Countdown-4 in `4.45 s/step` (`0.88%` sync!) |
 | **XOR + `zstd` (`lr=1e-6`)** | `Qwen3-0.6B` FullFT | **`18.51 MiB`** (`1,136.9` raw) | `pack 6.09 s / patch 1.36 s` | **`1.628%` BW** (`99.394%` same) | `bit_exact=True`; at `lr=1e-5`: `101.94 MiB` (`8.97%` BW, `95.13%` same) |
 
-## 4. R5 5-Way Train–Inference Mismatch Forensics (`Qwen/Qwen3-1.7B`, 12-step Countdown-4, `seed=0`)
+## 4. Controlled Precision Mismatch Matrix (`16` Identical Prompts, `Qwen/Qwen3-1.7B`, `T = 1.0`)
+
+| Rollout / Train | Rollout `tok/s` | `\|Δlog p\|` | `max ρ` | `p99 ρ` | `k3 KL` | `clip_frac` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **FP16 / FP16** | `1,466` | **`0.00162`** | **`1.06`** | **`1.024`** | **`1.8e-5`** | **`0.00%`** |
+| **BF16 / BF16** | `1,524` | `0.01106` (`6.8×`) | `1.64` | `1.161` | `7.4e-4` (`41×`) | `0.74%` |
+| **FP8 / BF16** | **`2,038`** (`+33.7%`) | `0.06136` (`38×`) | **`50.80`** | `1.769` | `0.122` (`6,800×`) | `4.10%` |
+| **FP8+KV / BF16** | `1,975` (`+29.6%`) | `0.08637` (`53×`) | `9.02` | `1.825` | `0.732` (`40,650×`) | `4.14%` |
+
+## 5. R5 5-Way Train–Inference Mismatch Forensics (`Qwen/Qwen3-1.7B`, 12-step Countdown-4, `seed=0`)
 
 | Arm | Rollout / Train | Loss + Head | Step Time | `\|Δlog p\|` | `max ρ` | `k3 KL` | `clip_frac` | Exact Rate | Late Reward | Final Format | Grad Norm |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -41,8 +50,12 @@ Anchor model (FullFT & XOR delta): `Qwen/Qwen3-0.6B` (`596.05M` params, `1,136.9
 | `gspo_fp8` | FP8 / BF16 | **GSPO (seq-mean) + FP32** | `1.85 s` | `0.0758` | `8.72` | `74.3` (`51×`↓) | `1.56%` | **`6.25%`** (`6×`) | **`0.1141`** | **`100.0%`** | `0.573` |
 | `fp16_control` | **FP16 / FP16** | GRPO + FP32 + FP32 LoRA | `2.62 s` | **`0.00112`** (`59×`↓) | **`1.16`** | **`1.7e-5`** | **`0.00%`** | **`6.77%`** | **`0.1281`** | **`100.0%`** | `0.468` |
 
-## 5. R6 Local Dry-Run Sweep (`Δ ∈ {0, 1, 2, 4}` × `{wait, abort, partial}`)
+## 6. R6 Live 1-GPU HTTP Pool (`vllm serve Qwen/Qwen3-1.7B`, `9×256 + 1×2,048`) & Dry-Run Sweep
 
-- `wait`: zero dropped/aborted (`mean_len = 435.2`), full synchronous straggler bubble.
-- `abort` (`/abort_request`): aborts all 12 stragglers, collapsing `mean_completed_len` to **`256.0`** (severe short-length bias!).
-- `partial` (`AReaL`-style interruptible partial rollouts): **`43` partial resumes**, **0 aborted**, preserves long trajectories (`mean_completed_len = 349.1`), and monotonically lowers stale-prefix masking from `26.7%` (`Δ=0`) → `22.9%` (`Δ=1`) → `19.1%` (`Δ=2`) → `11.4%` (`Δ=4`).
+| Policy | Wall Time | Useful `tok/s` | Completed / Aborted | Partial Resumes | Mean Completed Len | Versions Seen |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| **`wait`** (sync barrier) | `18.04 s` | `241.3` | `10 / 0` | `0` | `435.2` | `[0]` |
+| **`abort`** (`/abort` at 85% quorum) | **`2.35 s`** (`7.68×`) | **`981.0`** (`4.07×`) | `9 / 1` | `0` | **`256.0`** (length bias!) | `[0]` |
+| **`partial`** (`AReaL` chunk=512) | `17.83 s` (`-0.21 s`) | `244.1` | `10 / 0` | **`3`** | **`435.2`** (`0` bias!) | `[0, 1, 2, 3]` |
+
+Dry-run sweep (`Δ ∈ {0, 1, 2, 4}`): `partial` monotonically drops stale-prefix masking from `26.7%` (`Δ=0`) → `22.9%` (`Δ=1`) → `19.1%` (`Δ=2`) → `11.4%` (`Δ=4`).

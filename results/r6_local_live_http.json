@@ -1,0 +1,102 @@
+{
+  "rung": "R6",
+  "mode": "live_http",
+  "model": "Qwen/Qwen3-1.7B",
+  "rollout_gpus": [
+    0
+  ],
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/r6_h100.py --mode local-gpu --rollout-gpus 0 --gpu-util 0.65 --out results/r6_local_live_http.json",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "policies": {
+    "wait": {
+      "policy": "wait",
+      "wall_s": 18.035,
+      "completed_count": 10,
+      "aborted_count": 0,
+      "partial_resumes": 0,
+      "total_tokens": 4352,
+      "useful_tok_per_s": 241.31,
+      "mean_completed_len": 435.2,
+      "completed_lengths": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        2048,
+        256,
+        256
+      ],
+      "versions_seen": [
+        0
+      ]
+    },
+    "abort": {
+      "policy": "abort",
+      "wall_s": 2.349,
+      "completed_count": 9,
+      "aborted_count": 1,
+      "partial_resumes": 0,
+      "total_tokens": 2304,
+      "useful_tok_per_s": 980.96,
+      "mean_completed_len": 256.0,
+      "completed_lengths": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256
+      ],
+      "versions_seen": [
+        0
+      ]
+    },
+    "partial": {
+      "policy": "partial",
+      "wall_s": 17.826,
+      "completed_count": 10,
+      "aborted_count": 0,
+      "partial_resumes": 3,
+      "total_tokens": 4352,
+      "useful_tok_per_s": 244.14,
+      "mean_completed_len": 435.2,
+      "completed_lengths": [
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        256,
+        2048
+      ],
+      "versions_seen": [
+        0,
+        1,
+        2,
+        3
+      ]
+    }
+  }
+}
