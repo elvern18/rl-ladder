@@ -1,0 +1,21 @@
+# Python & virtualenvs
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Profiler dumps & temporary weights
+*.nsys-rep
+*.ncu-rep
+*.sqlite
+*.safetensors
+*.pt
+*.bin
+tmp/
+/tmp/
+
+# OS & editor
+.DS_Store
+*.swp

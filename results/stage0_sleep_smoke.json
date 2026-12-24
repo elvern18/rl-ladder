@@ -1,0 +1,66 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/smoke_sleep.py",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "boot_s": 111.79,
+  "vram_before_mib": 310,
+  "vram_loaded_mib": 6114,
+  "initial_gen_ms": 140.29,
+  "initial_tokens": [
+    220,
+    19,
+    11,
+    323,
+    220,
+    17,
+    488,
+    220,
+    17,
+    16819,
+    220,
+    19,
+    11,
+    323,
+    220,
+    17
+  ],
+  "initial_logprobs_sample": [
+    -0.8171,
+    -1.0397,
+    -1.15,
+    -1.36
+  ],
+  "sleep_level_1": {
+    "sleep_ms": 2493.38,
+    "vram_asleep_mib": 1034,
+    "wake_weights_ms": 149.01,
+    "vram_after_weights_mib": 2418,
+    "wake_kv_ms": 100.87,
+    "vram_awake_mib": 6114,
+    "post_wake_gen_ms": 131.2,
+    "exact_token_match": true
+  },
+  "sleep_level_2": {
+    "sleep_ms": 119.72,
+    "vram_asleep_mib": 1034,
+    "wake_weights_ms": 46.79,
+    "vram_after_weights_mib": 2418,
+    "wake_kv_ms": 100.49,
+    "vram_awake_mib": 6114,
+    "post_wake_gen_ms": 99.64,
+    "exact_token_match": null
+  }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rl-ladder"
+version = "0.1.0"
+description = "Profiled RL-at-scale systems and train-inference mismatch ladder in pure PyTorch + vLLM 0.34"
+requires-python = "==3.12.*"
+dependencies = [
+    "vllm==0.34.0",
+    "torch==2.14.0",
+    "transformers>=5.0",
+    "safetensors>=0.8",
+    "zstandard>=0.23",
+    "numpy>=2.0",
+    "pytest>=8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rl_ladder"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "gpu: requires an NVIDIA GPU (acquires ~/.gpu-lock)",
+    "slow: multi-step training or benchmark test",
+]
