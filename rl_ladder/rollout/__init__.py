@@ -1,1 +1,6 @@
-"""Rollout backends (R0 HF generate, R1+ vLLM 0.34 native sleep/wake)."""
+"""Rollout backends and shared trajectory data types."""
+
+from rl_ladder.rollout.hf_rollout import HFRolloutEngine, format_chat_prompt
+from rl_ladder.rollout.types import RolloutBatch, Trajectory
+
+__all__ = ["HFRolloutEngine", "RolloutBatch", "Trajectory", "format_chat_prompt"]
