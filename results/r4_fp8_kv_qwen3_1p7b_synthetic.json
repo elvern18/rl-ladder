@@ -1,0 +1,197 @@
+{
+  "rung": "R4",
+  "workload": "bimodal_synthetic",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/colocated_runner.py --rung R4 --sync lora --sleep none --gpu-util 0.48 --rollout-dtype fp8_kv --workload synthetic --tag r4_fp8_kv_qwen3_1p7b",
+  "config": {
+    "rung": "R4",
+    "model_name": "Qwen/Qwen3-1.7B",
+    "rollout_backend": "vllm",
+    "sleep_mode": "none",
+    "lora_enabled": true,
+    "lora_rank": 16,
+    "lora_alpha": 32.0,
+    "lora_targets": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "lr": 0.0001,
+    "pack_sequences": true,
+    "chunked_logprob_size": 256,
+    "sync_method": "lora",
+    "rollout_dtype": "fp8_kv",
+    "train_dtype": "bf16",
+    "loss_mode": "grpo",
+    "fp32_lm_head": false,
+    "async_mode": false,
+    "max_staleness": 0,
+    "straggler_policy": "wait",
+    "group_size": 4,
+    "batch_prompts": 4,
+    "max_new_tokens": 256,
+    "temperature": 1.0,
+    "clip_low": 0.2,
+    "clip_high": 0.2,
+    "tis_cap": 2.0,
+    "kl_coef": 0.0,
+    "grad_clip": 1.0,
+    "gpu_memory_utilization": 0.48,
+    "seed": 0
+  },
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "generated_tokens": 4352,
+      "rollout_tok_per_s": 296.96,
+      "four_bucket": {
+        "seconds": {
+          "rollout": 3.114183,
+          "straggler_bubble": 11.540795,
+          "train": 2.329008,
+          "weight_sync": 0.066262,
+          "total": 17.050248
+        },
+        "pct": {
+          "rollout": 18.26,
+          "straggler_bubble": 67.69,
+          "train": 13.66,
+          "weight_sync": 0.39
+        }
+      },
+      "train": {
+        "loss": -0.392499,
+        "mean_abs_logp_diff": 0.099772,
+        "max_rho": 7.9365,
+        "p99_rho": 1.7617,
+        "mean_rho": 0.9968,
+        "k3_kl": 0.048652,
+        "clip_frac": 0.0685,
+        "active_tokens": 4352,
+        "grad_norm": 0.2891,
+        "peak_vram_mib": 5302.9,
+        "pad_waste_frac": 0.0,
+        "step_s": 2.3275
+      },
+      "sync": {
+        "sync_ms": 66.14,
+        "payload_mib": 33.3,
+        "total_sync_s": 0.0662,
+        "sleep_ms": 0.0
+      }
+    },
+    {
+      "seed": 1,
+      "generated_tokens": 4352,
+      "rollout_tok_per_s": 296.79,
+      "four_bucket": {
+        "seconds": {
+          "rollout": 3.116002,
+          "straggler_bubble": 11.547536,
+          "train": 1.377954,
+          "weight_sync": 0.03635,
+          "total": 16.077842
+        },
+        "pct": {
+          "rollout": 19.38,
+          "straggler_bubble": 71.82,
+          "train": 8.57,
+          "weight_sync": 0.23
+        }
+      },
+      "train": {
+        "loss": 0.429135,
+        "mean_abs_logp_diff": 0.103048,
+        "max_rho": 6.7134,
+        "p99_rho": 1.8403,
+        "mean_rho": 0.9949,
+        "k3_kl": 0.048677,
+        "clip_frac": 0.0843,
+        "active_tokens": 4352,
+        "grad_norm": 0.3477,
+        "peak_vram_mib": 5367.2,
+        "pad_waste_frac": 0.0,
+        "step_s": 1.3765
+      },
+      "sync": {
+        "sync_ms": 36.24,
+        "payload_mib": 33.3,
+        "total_sync_s": 0.0363,
+        "sleep_ms": 0.0
+      }
+    },
+    {
+      "seed": 2,
+      "generated_tokens": 4352,
+      "rollout_tok_per_s": 296.35,
+      "four_bucket": {
+        "seconds": {
+          "rollout": 3.120644,
+          "straggler_bubble": 11.564739,
+          "train": 1.31687,
+          "weight_sync": 0.036475,
+          "total": 16.038729
+        },
+        "pct": {
+          "rollout": 19.46,
+          "straggler_bubble": 72.11,
+          "train": 8.21,
+          "weight_sync": 0.23
+        }
+      },
+      "train": {
+        "loss": -0.395593,
+        "mean_abs_logp_diff": 0.091576,
+        "max_rho": 4.9725,
+        "p99_rho": 1.7109,
+        "mean_rho": 0.9927,
+        "k3_kl": 0.08532,
+        "clip_frac": 0.0673,
+        "active_tokens": 4352,
+        "grad_norm": 0.2559,
+        "peak_vram_mib": 5371.8,
+        "pad_waste_frac": 0.0,
+        "step_s": 1.3156
+      },
+      "sync": {
+        "sync_ms": 36.35,
+        "payload_mib": 33.3,
+        "total_sync_s": 0.0364,
+        "sleep_ms": 0.0
+      }
+    }
+  ],
+  "median_4bucket": {
+    "seconds": {
+      "rollout": 3.116002,
+      "straggler_bubble": 11.547536,
+      "train": 1.377954,
+      "weight_sync": 0.036475,
+      "total": 16.077967
+    },
+    "pct": {
+      "rollout": 19.38,
+      "straggler_bubble": 71.82,
+      "train": 8.57,
+      "weight_sync": 0.23
+    }
+  },
+  "median_step_s": 16.078
+}
