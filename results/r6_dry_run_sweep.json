@@ -1,0 +1,154 @@
+{
+  "rung": "R6",
+  "mode": "dry_run",
+  "topology_target": "4x H100 (3 Rollout + 1 Trainer) + 1+1 check",
+  "command": "/home/elvern/inference/oss/rl-ladder/rl_ladder/bench/r6_h100.py --mode dry-run --out results/r6_dry_run_sweep.json",
+  "env": {
+    "python": "3.12.12",
+    "torch": "2.14.0+cu130",
+    "cuda_runtime": "13.0",
+    "cuda_available": true,
+    "transformers": "5.22.2",
+    "vllm": "0.34.0",
+    "safetensors": "0.8.0",
+    "zstandard": "0.26.0",
+    "numpy": "2.4.6",
+    "gpu_name": "NVIDIA GeForce RTX 4070 SUPER",
+    "gpu_vram_mib": 12282,
+    "driver_version": "610.88"
+  },
+  "sweep": [
+    {
+      "max_staleness": 0,
+      "straggler_policy": "wait",
+      "trainer_version_end": 12,
+      "completed": 120,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 435.2
+    },
+    {
+      "max_staleness": 0,
+      "straggler_policy": "abort",
+      "trainer_version_end": 12,
+      "completed": 108,
+      "dropped_stale": 0,
+      "aborted_stragglers": 12,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 256.0
+    },
+    {
+      "max_staleness": 0,
+      "straggler_policy": "partial",
+      "trainer_version_end": 12,
+      "completed": 77,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 43,
+      "stale_token_frac": 0.2667,
+      "mean_completed_len": 349.1
+    },
+    {
+      "max_staleness": 1,
+      "straggler_policy": "wait",
+      "trainer_version_end": 12,
+      "completed": 120,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 435.2
+    },
+    {
+      "max_staleness": 1,
+      "straggler_policy": "abort",
+      "trainer_version_end": 12,
+      "completed": 108,
+      "dropped_stale": 0,
+      "aborted_stragglers": 12,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 256.0
+    },
+    {
+      "max_staleness": 1,
+      "straggler_policy": "partial",
+      "trainer_version_end": 12,
+      "completed": 77,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 43,
+      "stale_token_frac": 0.2286,
+      "mean_completed_len": 349.1
+    },
+    {
+      "max_staleness": 2,
+      "straggler_policy": "wait",
+      "trainer_version_end": 12,
+      "completed": 120,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 435.2
+    },
+    {
+      "max_staleness": 2,
+      "straggler_policy": "abort",
+      "trainer_version_end": 12,
+      "completed": 108,
+      "dropped_stale": 0,
+      "aborted_stragglers": 12,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 256.0
+    },
+    {
+      "max_staleness": 2,
+      "straggler_policy": "partial",
+      "trainer_version_end": 12,
+      "completed": 77,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 43,
+      "stale_token_frac": 0.1905,
+      "mean_completed_len": 349.1
+    },
+    {
+      "max_staleness": 4,
+      "straggler_policy": "wait",
+      "trainer_version_end": 12,
+      "completed": 120,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 435.2
+    },
+    {
+      "max_staleness": 4,
+      "straggler_policy": "abort",
+      "trainer_version_end": 12,
+      "completed": 108,
+      "dropped_stale": 0,
+      "aborted_stragglers": 12,
+      "partial_resumes": 0,
+      "stale_token_frac": 0.0,
+      "mean_completed_len": 256.0
+    },
+    {
+      "max_staleness": 4,
+      "straggler_policy": "partial",
+      "trainer_version_end": 12,
+      "completed": 77,
+      "dropped_stale": 0,
+      "aborted_stragglers": 0,
+      "partial_resumes": 43,
+      "stale_token_frac": 0.1143,
+      "mean_completed_len": 349.1
+    }
+  ]
+}

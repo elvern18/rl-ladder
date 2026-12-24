@@ -1,0 +1,56 @@
+# R7 matched 4x H100 (3 Rollout + 1 Trainer) race config for areal-project/AReaL
+# Identical model, seed, temperature, group size, max_new_tokens, and step budget to rl-ladder R6.
+
+experiment_name: rl-ladder-r7-areal
+trial_name: qwen3-1p7b-4xh100
+
+seed: 0
+enable_offload: false
+total_train_epochs: 1
+max_steps: 40
+tokenizer_path: ${actor.path}
+
+cluster:
+  n_nodes: 1
+  n_gpus_per_node: 4
+  fileroot: /tmp/areal/rl-ladder-r7
+  name_resolve:
+    type: nfs
+    nfs_record_root: /tmp/areal/name_resolve
+
+scheduler:
+  type: local
+
+rollout:
+  backend: "sglang:d3p1t1"  # 3 Rollout GPUs (DP=3)
+  experiment_name: ${experiment_name}
+  trial_name: ${trial_name}
+  max_concurrent_rollouts: 128
+  max_head_offpolicyness: 2  # bounded staleness Delta = 2
+  enable_rollout_tracing: false
+  fileroot: ${cluster.fileroot}
+  tokenizer_path: ${tokenizer_path}
+
+gconfig:
+  n_samples: 4
+  min_new_tokens: 0
+  max_new_tokens: 256
+  max_tokens: 1024
+  greedy: false
+  temperature: 1.0
+
+actor:
+  backend: "fsdp:d1p1t1"  # 1 Trainer GPU
+  experiment_name: ${experiment_name}
+  trial_name: ${trial_name}
+  path: Qwen/Qwen3-1.7B
+  disable_dropout: true
+  gradient_checkpointing: true
+  dtype: bfloat16
+  mb_spec:
+    max_tokens_per_mb: 10240
+    packing_algorithm: ffd
+  optimizer:
+    type: adam
+    lr: 1.0e-4
+    weight_decay: 0.0
