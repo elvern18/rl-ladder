@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
-SKETCH_ROOT = Path("/home/elvern/inference/src/notes")
+SKETCH_ROOT = Path(
+    os.environ.get("SKETCH_ROOT", str(Path(__file__).resolve().parents[4] / "src" / "notes"))
+)
 if str(SKETCH_ROOT) not in sys.path:
     sys.path.insert(0, str(SKETCH_ROOT))
 

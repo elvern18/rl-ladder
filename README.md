@@ -92,7 +92,7 @@ uv pip install --python .venv/bin/python --no-deps --no-build-isolation -e .
 .venv/bin/python -m rl_ladder.bench.r6_h100 --mode local-gpu --rollout-gpus 0 --out results/r6_local_live_http.json
 ```
 
-See [`results/SUMMARY.md`](results/SUMMARY.md) for full tables and [`docs/writeup/elvstudy/`](docs/writeup/elvstudy/) for the 5-part technical series.
+See [`results/SUMMARY.md`](results/SUMMARY.md) for full tables and the 5-part technical deep dive on [ElvStudy (`elvern18.github.io/ElvStudy/rl-ladder`)](https://elvern18.github.io/ElvStudy/rl-ladder/) (source in [`docs/writeup/elvstudy/`](docs/writeup/elvstudy/)).
 
 ## References
 
